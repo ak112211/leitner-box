@@ -1,0 +1,17 @@
+import type { Flashcard } from "../types/index.js";
+import { createExamQuestions, gradeWrittenAnswer, getWrittenExamResult } from './writtenExam.js';
+import { equal, sampleCard } from './testHelpers.js';
+const card: Flashcard = { ...sampleCard(), question: 'Capital of Iran?', answer: 'Tehran', box: 4 };
+const before = JSON.stringify(card);
+const [question] = createExamQuestions([card]);
+equal(gradeWrittenAnswer(question, 'Tehran').correct, true, 'Exact answer');
+equal(gradeWrittenAnswer(question, '  Tehran  ').correct, true, 'Whitespace ignored');
+equal(gradeWrittenAnswer(question, 'tehran').correct, false, 'Case-sensitive');
+equal(gradeWrittenAnswer(question, '').correct, false, 'Empty answer');
+const result = getWrittenExamResult([gradeWrittenAnswer(question, 'Tehran'), gradeWrittenAnswer(question, 'Berlin')]);
+equal(result.correctCount, 1, 'Correct count');
+equal(result.incorrectCount, 1, 'Incorrect count');
+equal(result.successRate, 50, 'Success rate');
+equal(result.mistakes[0].userAnswer, 'Berlin', 'Mistake detail');
+equal(JSON.stringify(card), before, 'Original unchanged');
+console.log('All written exam tests passed.');

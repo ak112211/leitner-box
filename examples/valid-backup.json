@@ -1,0 +1,8 @@
+{
+  "decks": [{"id":"demo-deck","name":"English vocabulary"}],
+  "cards": [
+    {"id":"demo-hello","deckId":"demo-deck","question":"Hello","answer":"سلام","box":1,"nextReviewAt":0},
+    {"id":"demo-book","deckId":"demo-deck","question":"Book","answer":"کتاب","box":1,"nextReviewAt":0},
+    {"id":"demo-water","deckId":"demo-deck","question":"Water","answer":"آب","box":1,"nextReviewAt":0}
+  ]
+}

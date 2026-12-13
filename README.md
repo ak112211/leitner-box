@@ -64,7 +64,3 @@ src/
   index.css     Global styles and design tokens
   main.tsx      React entry point
 ```
-
-## Coursework and submission
-
-This is a consolidated reference project, not a pre-verified coursework submission. The assignment requires students to author their own PRD, AGENTS instructions and types, document the genuine development process, and commit the required documentation before implementation. `PRD.md` and `AGENTS.md` are explicitly marked worksheets for your own writing. Do not represent generated code or retroactive commits as your own earlier work. Use the reference to understand, review and test your implementation. The report outline in `docs/REPORT_OUTLINE.md` is not a finished PDF report. Write your own report, based on your actual work and test evidence, export it as a PDF (at most five pages), and follow the course's submission instructions.

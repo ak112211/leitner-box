@@ -1,0 +1,33 @@
+import { createInitialState, isAppState } from './storage.js';
+import { createStudySession, recordStudyAnswer, freshRuntime, answerWithHistory, undoAnswer, redoAnswer, getSessionResult } from './study.js';
+import { expect, equal, sampleCard } from './testHelpers.js';
+const initial = { ...createInitialState(), decks: [{ id: 'deck-1', name: 'Test' }], cards: [sampleCard('first'), sampleCard('second')] };
+const session = createStudySession(initial, 'deck-1', 1000, 'session-1');
+if (!session)
+    throw new Error('Session did not start');
+const runtime = freshRuntime({ ...initial, session });
+const answered = answerWithHistory(runtime, session.id, 'first', true, 1000);
+equal(answered.state.cards[0].box, 2, 'Answer advances box');
+equal(answered.state.session?.correctCount, 1, 'Correct count');
+expect(isAppState(JSON.parse(JSON.stringify(answered.state))), 'Unfinished session serializes');
+expect(!recordStudyAnswer(answered.state, session.id, 'first', true, 1000), 'Duplicate answer rejected');
+const undone = undoAnswer(answered);
+equal(undone.state, runtime.state, 'Undo restores snapshot');
+equal(redoAnswer(undone).state, answered.state, 'Redo restores exact timestamp');
+const alternate = answerWithHistory(undone, session.id, 'first', false, 1200);
+equal(alternate.redo, null, 'New answer clears redo');
+equal(alternate.state.session?.incorrectCount, 1, 'Incorrect count');
+const finished = answerWithHistory(answered, session.id, 'second', false, 1500);
+equal(finished.state.session, null, 'Final card completes session');
+equal(finished.undo, null, 'History cleared');
+equal(finished.result?.successRate, 50, 'Final success rate');
+equal(getSessionResult(session, 1500).reviewedCount, 0, 'Early end before answers');
+const timed = { ...initial, settings: { ...initial.settings, timedMode: true } };
+const timedSession = createStudySession(timed, 'deck-1', 1000, 'timed');
+if (!timedSession)
+    throw new Error('Timed session did not start');
+const expired = answerWithHistory(freshRuntime({ ...timed, session: timedSession }), 'timed', 'first', true, 16000, true);
+equal(expired.state.session?.timeoutCount, 1, 'Timeout counted');
+equal(expired.state.session?.incorrectCount, 1, 'Timeout incorrect');
+equal(expired.undo, null, 'No timed history');
+console.log('All study and history tests passed.');
